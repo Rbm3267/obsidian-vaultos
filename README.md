@@ -4,7 +4,7 @@ A customizable bento dashboard, workspace telemetry, and multi-model AI assistan
 
 [xdlabs.io/work/vaultos](https://www.xdlabs.io/work/vaultos) · [GitHub](https://github.com/Rbm3267/obsidian-vaultos) · Companion plugin: [VaultFlow](https://github.com/Rbm3267/obsidian-flow)
 
-[![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7C3AED?logo=obsidian&logoColor=white)](https://obsidian.md)
+[![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7C3AED?logo=obsidian&logoColor=white)](https://community.obsidian.md/plugins/vaultos)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 VaultOS adds a dashboard homepage to your vault. It displays your notes, active projects, open tasks, and quick navigation in a clean bento layout, with an integrated AI assistant supporting Gemini, Claude, OpenAI, and local Ollama models.

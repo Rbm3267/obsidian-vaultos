@@ -35,7 +35,7 @@ export class VaultOSSettingTab extends PluginSettingTab {
           },
           {
             name: 'Workstreams folder',
-            desc: 'Folder containing your active project or account notes.',
+            desc: 'Folder containing your active project notes.',
             control: {
               type: 'folder',
               key: 'workstreamsFolder',
