@@ -331,7 +331,7 @@ export class VaultOSView extends ItemView {
       const parsed = JSON.parse(raw) as Partial<MirasMemoryIndex>;
       if (!parsed || !parsed.entries || typeof parsed.entries !== 'object') return empty;
 
-      const entries = Object.values(parsed.entries);
+      const entries = Object.keys(parsed.entries).map(k => (parsed.entries as Record<string, MirasMemoryIndex['entries'][string]>)[k]);
       let longTerm = 0;
       let episodic = 0;
       let decayed = 0;
@@ -346,7 +346,9 @@ export class VaultOSView extends ItemView {
         .sort((a, b) => b.effectiveSurprise - a.effectiveSurprise)
         .slice(0, 4);
 
-      const activeTopics = Object.values(parsed.topicMomentum || {})
+      const topicMap = parsed.topicMomentum || {};
+      const activeTopics = Object.keys(topicMap)
+        .map(k => topicMap[k])
         .filter(t => t.momentum >= 0.2)
         .sort((a, b) => b.momentum - a.momentum)
         .slice(0, 4);
