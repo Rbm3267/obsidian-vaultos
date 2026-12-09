@@ -16,6 +16,8 @@ export interface VaultOSSettings {
   dashboardTitle: string;
   workstreamsFolder: string;
   tasksFolder: string;
+  showMirasMemoryCard: boolean;
+  memoryIndexPath: string;
   pinnedLinks: { title: string; path: string; category: string }[];
 }
 
@@ -35,6 +37,8 @@ export const DEFAULT_SETTINGS: VaultOSSettings = {
   dashboardTitle: 'VaultOS',
   workstreamsFolder: 'Projects',
   tasksFolder: '',
+  showMirasMemoryCard: true,
+  memoryIndexPath: '_meta/memory-index.json',
   pinnedLinks: [
     { title: 'Daily Notes', path: 'Daily Notes', category: 'Core' },
     { title: 'Knowledge Base', path: 'wiki', category: 'Reference' },
@@ -54,4 +58,41 @@ export interface WorkstreamItem {
   path: string;
   status: string;
   updated: string;
+}
+
+export interface MirasMemoryEntry {
+  id: string;
+  path: string;
+  title: string;
+  project?: string;
+  distilledFacts?: string[];
+  surpriseScore: number;
+  effectiveSurprise: number;
+  surpriseReason?: string;
+  salience: number;
+  tier: 'long-term' | 'episodic' | 'decayed';
+  createdAt: string;
+}
+
+export interface MirasTopicMomentum {
+  topic: string;
+  momentum: number;
+  lastUpdatedAt: string;
+}
+
+export interface MirasMemoryIndex {
+  version: number;
+  updatedAt: string;
+  entries: Record<string, MirasMemoryEntry>;
+  topicMomentum?: Record<string, MirasTopicMomentum>;
+}
+
+export interface MirasSummary {
+  available: boolean;
+  total: number;
+  longTerm: number;
+  episodic: number;
+  decayed: number;
+  highSurprise: MirasMemoryEntry[];
+  activeTopics: MirasTopicMomentum[];
 }

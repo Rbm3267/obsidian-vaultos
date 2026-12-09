@@ -1,5 +1,5 @@
 import { ItemView, WorkspaceLeaf, TFile, setIcon } from 'obsidian';
-import { VaultOSSettings, TaskItem, WorkstreamItem } from './types';
+import { VaultOSSettings, TaskItem, WorkstreamItem, MirasMemoryIndex, MirasSummary } from './types';
 import { AIService } from './ai-service';
 import { getMarkdownFilesUnderFolder, countMarkdownNotes } from './vault-utils';
 
@@ -42,10 +42,11 @@ export class VaultOSView extends ItemView {
     container.empty();
     container.addClass('vaultos-dashboard');
 
-    const [notesCount, tasks, workstreams] = await Promise.all([
+    const [notesCount, tasks, workstreams, miras] = await Promise.all([
       this.getNotesCount(),
       this.getOpenTasks(),
       this.getWorkstreams(),
+      this.getMirasSummary(),
     ]);
 
     // ── Header ──────────────────────────────────────────
@@ -67,6 +68,16 @@ export class VaultOSView extends ItemView {
     const badgeIcon = aiBadge.createSpan({ cls: 'vaultos-icon-wrap' });
     setIcon(badgeIcon, 'sparkles');
     aiBadge.createSpan({ text: this.getProviderLabel() });
+
+    const refreshBtn = headerRight.createEl('button', {
+      cls: 'vaultos-refresh-btn',
+      attr: { 'aria-label': 'Refresh dashboard', title: 'Refresh dashboard' },
+    });
+    setIcon(refreshBtn, 'refresh-cw');
+    refreshBtn.addEventListener('click', () => {
+      refreshBtn.addClass('vaultos-spinning');
+      void this.render();
+    });
 
     // ── AI Command Bar ───────────────────────────────────
     const aiSection = container.createDiv({ cls: 'vaultos-card vaultos-ai-bar' });
@@ -223,6 +234,134 @@ export class VaultOSView extends ItemView {
       tile.addEventListener('click', () => {
         void this.app.workspace.openLinkText(link.path, '', false);
       });
+    }
+
+    // ── MIRAS Memory Pulse Bento Card (Companion to VaultFlow) ──
+    if (this.settings.showMirasMemoryCard) {
+      this.renderMirasCard(container, miras);
+    }
+  }
+
+  private renderMirasCard(container: Element, miras: MirasSummary): void {
+    const card = container.createDiv({ cls: 'vaultos-card vaultos-miras-card' });
+    const head = card.createDiv({ cls: 'vaultos-card-header' });
+    const titleWrap = head.createDiv({ cls: 'vaultos-miras-heading' });
+    const iconEl = titleWrap.createSpan({ cls: 'vaultos-icon-wrap vaultos-miras-icon' });
+    setIcon(iconEl, 'brain-circuit');
+    titleWrap.createEl('h2', { text: 'MIRAS Memory Pulse' });
+
+    if (!miras.available) {
+      head.createSpan({ cls: 'vaultos-badge', text: 'Awaiting VaultFlow index' });
+      card.createDiv({
+        cls: 'vaultos-empty-state',
+        text: `No memory index found at ${this.settings.memoryIndexPath || '_meta/memory-index.json'}. Ingest notes with VaultFlow to populate long-term memories.`,
+      });
+      return;
+    }
+
+    head.createSpan({
+      cls: 'vaultos-badge vaultos-badge-accent',
+      text: `${miras.longTerm} long-term · ${miras.episodic} episodic · ${miras.decayed} decayed`,
+    });
+
+    const split = card.createDiv({ cls: 'vaultos-miras-split' });
+
+    // Left: High-Surprise Insights
+    const insightsCol = split.createDiv({ cls: 'vaultos-miras-col' });
+    insightsCol.createDiv({ cls: 'vaultos-miras-subhead', text: 'High-Surprise Insights' });
+    if (miras.highSurprise.length === 0) {
+      insightsCol.createDiv({ cls: 'vaultos-empty-state', text: 'No high-surprise memories recorded yet.' });
+    } else {
+      const list = insightsCol.createDiv({ cls: 'vaultos-list' });
+      for (const entry of miras.highSurprise) {
+        const row = list.createDiv({ cls: 'vaultos-list-row vaultos-miras-row' });
+        const main = row.createDiv({ cls: 'vaultos-miras-row-main' });
+        main.createDiv({ cls: 'vaultos-item-title', text: entry.title });
+        const desc = entry.surpriseReason || entry.distilledFacts?.[0];
+        if (desc) {
+          main.createDiv({ cls: 'vaultos-miras-desc', text: desc });
+        }
+        row.createSpan({
+          cls: `vaultos-tier-pill vaultos-tier-${entry.tier}`,
+          text: `${Math.round(entry.effectiveSurprise * 100)}%`,
+        });
+        row.addEventListener('click', () => {
+          void this.app.workspace.openLinkText(entry.path, '', false);
+        });
+      }
+    }
+
+    // Right: Active Topic Momentum
+    const topicsCol = split.createDiv({ cls: 'vaultos-miras-col' });
+    topicsCol.createDiv({ cls: 'vaultos-miras-subhead', text: 'Active Topic Momentum' });
+    if (miras.activeTopics.length === 0) {
+      topicsCol.createDiv({ cls: 'vaultos-empty-state', text: 'No active topic momentum.' });
+    } else {
+      const mList = topicsCol.createDiv({ cls: 'vaultos-momentum-list' });
+      for (const t of miras.activeTopics) {
+        const mRow = mList.createDiv({ cls: 'vaultos-momentum-row' });
+        const labels = mRow.createDiv({ cls: 'vaultos-momentum-labels' });
+        labels.createSpan({ cls: 'vaultos-momentum-topic', text: t.topic });
+        labels.createSpan({ cls: 'vaultos-momentum-val', text: `${Math.round(t.momentum * 100)}%` });
+        const track = mRow.createDiv({ cls: 'vaultos-momentum-track' });
+        const fill = track.createDiv({ cls: 'vaultos-momentum-fill' });
+        fill.style.width = `${Math.round(t.momentum * 100)}%`;
+      }
+    }
+  }
+
+  private async getMirasSummary(): Promise<MirasSummary> {
+    const empty: MirasSummary = {
+      available: false,
+      total: 0,
+      longTerm: 0,
+      episodic: 0,
+      decayed: 0,
+      highSurprise: [],
+      activeTopics: [],
+    };
+    if (!this.settings.showMirasMemoryCard) return empty;
+
+    const indexPath = (this.settings.memoryIndexPath || '_meta/memory-index.json').replace(/^\/+/, '');
+    const file = this.app.vault.getAbstractFileByPath(indexPath);
+    if (!(file instanceof TFile)) return empty;
+
+    try {
+      const raw = await this.app.vault.cachedRead(file);
+      const parsed = JSON.parse(raw) as Partial<MirasMemoryIndex>;
+      if (!parsed || !parsed.entries || typeof parsed.entries !== 'object') return empty;
+
+      const entries = Object.values(parsed.entries);
+      let longTerm = 0;
+      let episodic = 0;
+      let decayed = 0;
+      for (const e of entries) {
+        if (e.tier === 'long-term') longTerm += 1;
+        else if (e.tier === 'episodic') episodic += 1;
+        else decayed += 1;
+      }
+
+      const highSurprise = entries
+        .filter(e => e.tier !== 'decayed')
+        .sort((a, b) => b.effectiveSurprise - a.effectiveSurprise)
+        .slice(0, 4);
+
+      const activeTopics = Object.values(parsed.topicMomentum || {})
+        .filter(t => t.momentum >= 0.2)
+        .sort((a, b) => b.momentum - a.momentum)
+        .slice(0, 4);
+
+      return {
+        available: true,
+        total: entries.length,
+        longTerm,
+        episodic,
+        decayed,
+        highSurprise,
+        activeTopics,
+      };
+    } catch {
+      return empty;
     }
   }
 

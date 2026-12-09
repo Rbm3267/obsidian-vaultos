@@ -7,15 +7,16 @@ A customizable bento dashboard, workspace telemetry, and multi-model AI assistan
 [![Obsidian Plugin](https://img.shields.io/badge/Obsidian-Plugin-7C3AED?logo=obsidian&logoColor=white)](https://community.obsidian.md/plugins/vaultos)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-VaultOS adds a dashboard homepage to your vault. It displays your notes, active projects, open tasks, and quick navigation in a clean bento layout, with an integrated AI assistant supporting Gemini, Claude, OpenAI, and local Ollama models.
+VaultOS adds a dashboard homepage to your vault. It displays your notes, active projects, open tasks, quick navigation, and a **MIRAS Memory Pulse** Bento card (synced with [VaultFlow](https://github.com/Rbm3267/obsidian-flow)) in a clean bento layout, with an integrated AI assistant supporting Gemini, Claude, OpenAI, and local Ollama models.
 
-![VaultOS Bento Dashboard Overview](./screenshot-light.webp)
+![VaultOS Bento Dashboard Overview](./screenshot-dashboard-light.png)
 
 ---
 
 ## Features
 
 - **Bento Dashboard**: Overview of total notes, active workstreams, open action items, and model status.
+- **MIRAS Memory Pulse Card**: Reads the shared `_meta/memory-index.json` cache maintained by VaultFlow to display surprise-promoted long-term memories and active topic momentum in under 50ms.
 - **Multi-Model AI Assistant**:
   - **Google Gemini** (1.5 Flash, 1.5 Pro, 2.0)
   - **Anthropic Claude** (3.5 Sonnet, 3.5 Haiku, 3 Opus)

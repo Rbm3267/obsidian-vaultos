@@ -1,6 +1,6 @@
 {
   "name": "obsidian-vaultos",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Customizable bento dashboard, vault telemetry, quick actions, and built-in AI assistant for Obsidian.",
   "main": "main.js",
   "scripts": {

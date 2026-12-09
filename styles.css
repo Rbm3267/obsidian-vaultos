@@ -374,3 +374,174 @@
   color: var(--text-faint);
   letter-spacing: 0.05em;
 }
+
+/* ── Header Refresh Control ─────────────────────────────────── */
+.vaultos-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vaultos-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vaultos-refresh-btn:hover {
+  background: var(--background-modifier-hover);
+  color: var(--text-normal);
+  border-color: var(--interactive-accent);
+}
+
+.vaultos-refresh-btn.vaultos-spinning svg {
+  animation: vaultos-spin 0.6s ease-in-out;
+}
+
+@keyframes vaultos-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── MIRAS Memory Pulse Bento Card ──────────────────────────── */
+.vaultos-miras-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vaultos-miras-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vaultos-miras-heading h2 {
+  margin: 0;
+}
+
+.vaultos-miras-icon {
+  color: var(--interactive-accent);
+}
+
+.vaultos-miras-split {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .vaultos-miras-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vaultos-miras-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vaultos-miras-subhead {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.vaultos-miras-row {
+  gap: 12px;
+}
+
+.vaultos-miras-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.vaultos-miras-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vaultos-tier-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.vaultos-tier-long-term {
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--text-success, #059669);
+}
+
+.vaultos-tier-episodic {
+  background: rgba(59, 130, 246, 0.12);
+  color: #2563eb;
+}
+
+.vaultos-tier-decayed {
+  background: var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.vaultos-momentum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vaultos-momentum-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vaultos-momentum-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.vaultos-momentum-topic {
+  font-weight: 500;
+  color: var(--text-normal);
+}
+
+.vaultos-momentum-val {
+  font-family: var(--font-monospace);
+  color: var(--text-muted);
+}
+
+.vaultos-momentum-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--background-modifier-border);
+  overflow: hidden;
+}
+
+.vaultos-momentum-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--interactive-accent);
+  transition: width 0.25s ease;
+}
