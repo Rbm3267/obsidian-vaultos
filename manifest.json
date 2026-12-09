@@ -1,9 +1,9 @@
 {
   "id": "vaultos",
   "name": "VaultOS",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "minAppVersion": "1.13.0",
-  "description": "Customizable bento dashboard, vault telemetry, quick actions, and built-in AI assistant.",
+  "description": "Customizable bento dashboard, vault telemetry, MIRAS Memory Pulse, quick actions, and built-in AI assistant.",
   "author": "XD Labs",
   "authorUrl": "https://xdlabs.io",
   "fundingUrl": "https://xdlabs.io",

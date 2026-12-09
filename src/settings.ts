@@ -42,6 +42,24 @@ export class VaultOSSettingTab extends PluginSettingTab {
               placeholder: 'Projects',
             },
           },
+          {
+            name: 'Show MIRAS Memory Pulse card',
+            desc: 'Display surprise-gated long-term memories and topic momentum from the shared VaultFlow memory index.',
+            control: {
+              type: 'toggle',
+              key: 'showMirasMemoryCard',
+            },
+          },
+          {
+            name: 'MIRAS memory index path',
+            desc: 'Vault-relative JSON cache maintained by VaultFlow (default: _meta/memory-index.json).',
+            visible: () => this.plugin.settings.showMirasMemoryCard,
+            control: {
+              type: 'text',
+              key: 'memoryIndexPath',
+              placeholder: '_meta/memory-index.json',
+            },
+          },
         ],
       },
 
